@@ -131,12 +131,14 @@ Lists built with `unorderedListOf` or `orderedListOf` reveal subsequent items as
 ## Export limits
 
 - HTML export is a directory by default. Copy all generated files to your static host. Keep the source script and private files outside the published directory.
+- Keep exported assets inside the selected `assets/` tree. A symlink to a file outside that tree stops export. Relative CSS URLs in a single-file bundle may use `..` to reach another folder inside the tree. A reference outside it stops export. This restriction does not apply to source files intentionally read with `codeFromFile`.
 - `bundle --single-file` writes one HTML file named after the script (`Talk.reveal.kts` → `Talk.html`) that opens without a server. The runtime and every `assets/` file the page references are embedded as data URLs, including `Theme.Custom` stylesheets and the relative `url()` references inside them. The file is several megabytes. Remote URLs, theme web fonts and MathJax still load from the network; without it, text falls back to system fonts. Assets referenced only from `additionalCssStyle` or loaded by your own scripts are not embedded, and missing assets are reported as warnings.
 - Built-in JS/CSS is included in the CLI. The math plugin loads MathJax from a CDN only when slide content contains math markers (`$`, `\(`, `\[`, `\begin{`, a `.math` element or a `math/tex` script) or uses Markdown slides. Code blocks are ignored. The included examples contain no math markers. External images, fonts or custom URLs still require network access. Offline export is not currently guaranteed.
 - PDF readiness uses bounded waits (30 seconds per readiness/navigation stage). Browser errors, failed requests and missing images abort export. Deliberately continuous network traffic can prevent readiness.
 - Video playback and arbitrary asynchronous user code are outside the PDF readiness contract. Interactivity, speaker notes and live reload are not reproduced as interactive PDF features.
 - A tall slide can occupy more than one PDF page. Keep content within the slide; the example PDFs are tested for expected page counts.
 - Output assets removed from the source remain on repeat bundle. Use a fresh directory for a clean snapshot.
+- PDF output must be a different file from the input script. The CLI writes a temporary PDF in the output directory and replaces the destination when ready.
 
 ## Troubleshooting
 

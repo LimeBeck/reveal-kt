@@ -1,3 +1,22 @@
+# 1.3.1
+
+## Fixes
+
+- HTML exports reject assets outside the asset tree, including external symlink targets and relative URLs in embedded CSS. Single-file HTML preserves code samples and SVG fragments, and supports embedded background videos.
+- Inline Markdown slides render their content without requesting an external file named `true`.
+- PDF export rejects the input script and its aliases as destinations and stages the PDF before replacing an older file.
+- `init` escapes Kotlin string literals and rejects path components in presentation names. Use `--dirname` to select a directory.
+- Preview tracks missing files after a failed edit and releases obsolete directory watches. Only the assets tree is watched recursively.
+- The compilation cache includes the source name and classpath content hashes. Existing entries are invalidated.
+- Restored 1.2 JVM constructor and copy signatures for `AssetLoader`, `RegularSlide` and script load results. Added JVM compatibility tests.
+- `doctor` shows the Maven invocation for a CLI launched with JBang.
+
+## Build
+
+- Update Kotlin to 2.5.0 and Gradle to 9.8.1 in the project and the example. Refresh Ktor, Arrow, serialization, logging and build plugins.
+- Update Reveal.js to 6.0.2 and Playwright to 1.65.2. Run `revealkt chrome install` after upgrading the CLI to install the matching Chromium for PDF export.
+- Track the Kotlin/JS Yarn lockfile and check it in CI. Replace deprecated Gradle property and source set delegates.
+
 # 1.3.0
 
 ## Features

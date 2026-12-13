@@ -12,7 +12,7 @@ plugins {
     alias(libs.plugins.publish)
 }
 
-val revealKtVersion: String by project
+val revealKtVersion = providers.gradleProperty("revealKtVersion").get()
 group = "dev.limebeck"
 version = revealKtVersion
 
@@ -57,21 +57,22 @@ kotlin {
         }
     }
     sourceSets {
-        val commonMain by getting {
+        named("commonMain") {
             dependencies {
                 implementation(project(":reveal-kt:lib-dsl"))
                 implementation(libs.kotlin.serialization)
             }
         }
 
-        val commonTest by getting {
+        named("commonTest") {
             dependencies {
                 implementation(kotlin("test"))
             }
         }
 
-        val jvmMain by getting {
+        named("jvmMain") {
             dependencies {
+                implementation(libs.jsoup)
                 implementation(kotlin("stdlib"))
                 implementation(project(":reveal-kt:script-definition"))
                 implementation(project(":reveal-kt:script-loader"))
@@ -87,24 +88,23 @@ kotlin {
             }
         }
 
-        val jvmTest by getting {
+        named("jvmTest") {
             dependencies {
-                implementation("org.apache.pdfbox:pdfbox:3.0.5")
+                implementation(libs.pdfbox)
                 implementation(libs.ktor.server.test.host)
             }
         }
 
-        val jsMain by getting {
+        named("jsMain") {
             dependencies {
                 implementation(kotlin("stdlib-js"))
 //                implementation(libs.kotlin.serialization)
 
                 implementation(libs.kotlin.extensions)
-                implementation(npm("reveal.js", "6.0.1"))
+                npm("reveal.js", libs.versions.revealjs.get())
             }
         }
 
-        val jsTest by getting
     }
 }
 
@@ -152,12 +152,13 @@ publishing {
 }
 
 // The browser bundle is embedded in the JVM resources, not published separately.
+// Gradle can configure aggregate publish tasks before it assigns their publications.
 tasks.withType<PublishToMavenRepository>().configureEach {
-    enabled = (publication.name == "jvm")
+    onlyIf { publication.name == "jvm" }
 }
 
 tasks.withType<PublishToMavenLocal>().configureEach {
-    enabled = (publication.name == "jvm")
+    onlyIf { publication.name == "jvm" }
 }
 
 tasks.withType<Sign>().configureEach {

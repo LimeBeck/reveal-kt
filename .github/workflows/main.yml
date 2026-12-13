@@ -18,25 +18,27 @@ jobs:
       matrix:
         java: ['21', '25']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build packaged CLI
         run: ./gradlew :reveal-kt:app:shadowJar --console=plain
       - name: Install Chromium and system libraries
-        run: java -cp "reveal-kt/app/build/libs/*" com.microsoft.playwright.CLI install --with-deps chromium
+        run: java -cp reveal-kt/app/build/libs/revealkt.jar com.microsoft.playwright.CLI install --with-deps chromium
       - name: Check JVM, JavaScript and packaged CLI scenarios
         run: ./gradlew build --console=plain
+      - name: Verify the JavaScript dependency lock
+        run: git diff --exit-code -- kotlin-js-store/yarn.lock
       # Pinned to a commit: a moving branch could change what runs with repository access.
       - uses: jbangdev/setup-jbang@cc28889678db839e29433f42f9ff25f148b6d8de # main, 2026-09-26
       - name: Verify Maven publication with JBang
         run: bash scripts/check-jbang.sh
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-reports-java-${{ matrix.java }}
           path: |
@@ -48,14 +50,14 @@ jobs:
         run: ./gradlew buildSite --console=plain
       - name: Upload documentation site
         if: matrix.java == '21'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: documentation-site
           path: build/site
           include-hidden-files: true
           if-no-files-found: error
       - name: Upload verified CLI
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cli-java-${{ matrix.java }}
           path: reveal-kt/app/build/libs/revealkt.jar
@@ -73,7 +75,7 @@ jobs:
       group: publish-site
       cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: documentation-site
           path: site
@@ -81,7 +83,7 @@ jobs:
         run: |
           node --check site/assets/site.js
           node --check site/assets/examples.js
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: gh-pages
           path: pages
@@ -108,7 +110,7 @@ jobs:
     needs: check
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cli-java-21
           path: release
@@ -132,20 +134,20 @@ jobs:
     needs: check
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21'
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ./.gradle/
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.konan/
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'kotlin-js-store/yarn.lock') }}
           restore-keys: |
             ${{ runner.os }}-gradle
 
@@ -175,20 +177,20 @@ jobs:
     needs: check
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '21'
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ./.gradle/
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.konan/
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'kotlin-js-store/yarn.lock') }}
           restore-keys: |
             ${{ runner.os }}-gradle
 

@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.publish)
 }
 
-val revealKtVersion: String by project
+val revealKtVersion = providers.gradleProperty("revealKtVersion").get()
 
 group = "dev.limebeck"
 version = revealKtVersion
@@ -84,7 +84,7 @@ kotlin {
 //    }
 
     sourceSets {
-        val commonMain by getting {
+        named("commonMain") {
             //Hack for ksp working with Gradle 9
             kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
 
@@ -98,30 +98,30 @@ kotlin {
             }
         }
 
-        val commonTest by getting {
+        named("commonTest") {
             dependencies {
                 implementation(kotlin("test"))
                 implementation(libs.kotlin.coroutines)
             }
         }
 
-        val jvmMain by getting {
+        named("jvmMain") {
             dependencies {
             }
         }
 
-        val jvmTest by getting {
+        named("jvmTest") {
             dependencies {
             }
         }
 
-        val jsMain by getting {
+        named("jsMain") {
             dependencies {
                 implementation(kotlin("stdlib-js"))
             }
         }
 
-        val jsTest by getting {
+        named("jsTest") {
             dependencies {
                 implementation(kotlin("test-js"))
             }

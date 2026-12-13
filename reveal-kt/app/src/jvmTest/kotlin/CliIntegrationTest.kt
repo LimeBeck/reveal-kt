@@ -106,15 +106,15 @@ class CliIntegrationTest {
                     for (invalid in listOf("unknownSymbolForDiagnostic", fixture + "\nerror(\"live execution failed\")")) {
                         script.writeText(invalid)
                         page.waitForFunction("() => document.getElementById('revealkt-error') !== null")
-                        assertTrue(page.locator("#revealkt-error").textContent().contains("deck.reveal.kts"))
-                        assertTrue(page.locator(".slides").textContent().contains("Updated"))
+                        assertContains(assertNotNull(page.locator("#revealkt-error").textContent()), "deck.reveal.kts")
+                        assertContains(assertNotNull(page.locator(".slides").textContent()), "Updated")
                         assertEquals(true, page.evaluate("() => window.lastGoodMarker"))
                         assertEquals(1, page.evaluate("() => window.revealKtDeck.getIndices().h"))
                         val newTab = browser.newPage()
                         try {
                             newTab.navigate("http://127.0.0.1:$port/")
                             newTab.waitForFunction("() => document.getElementById('revealkt-error') !== null")
-                            assertTrue(newTab.locator(".slides").textContent().contains("Updated"))
+                            assertContains(assertNotNull(newTab.locator(".slides").textContent()), "Updated")
                         } finally {
                             newTab.close()
                         }

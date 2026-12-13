@@ -1,9 +1,9 @@
-val revealKtVersion = "1.3.0"
+val revealKtVersion = "1.3.1"
 group = "com.example"
 version = "1.0.0-SNAPSHOT"
 
 plugins {
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.5.0"
 }
 
 repositories {

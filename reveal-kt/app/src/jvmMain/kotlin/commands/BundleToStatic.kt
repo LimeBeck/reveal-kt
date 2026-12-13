@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.file
 import com.github.ajalt.clikt.parameters.types.path
+import dev.limebeck.application.bundle.AssetResolver
 import dev.limebeck.application.bundle.bundleSingleFile
 import dev.limebeck.application.debug
 import dev.limebeck.application.getResourcesList
@@ -86,7 +87,7 @@ class BundleToStatic : CliktCommand(name = "bundle") {
 
                 if (assetsPath.exists()) {
                     logger.debug { "<4a6f2742> Copy assets from $assetsPath to $outputDir" }
-                    assetsPath.copyToRecursively(outputDir.resolve("assets"), followLinks = true, overwrite = true)
+                    AssetResolver(assetsPath).copyTo(outputDir.resolve("assets"))
                 }
 
                 outputDir.resolve("index.html")

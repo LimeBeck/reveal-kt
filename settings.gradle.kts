@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.maven
-
 rootProject.name = "reveal-kt"
 
 rootDir.resolve("reveal-kt").listFiles()
@@ -8,8 +6,8 @@ rootDir.resolve("reveal-kt").listFiles()
 
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         mavenCentral()
+        gradlePluginPortal()
         mavenLocal()
     }
 }
@@ -17,6 +15,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
-        maven { url = uri("https://maven.pkg.jetbrains.space/public/p/kotlinx-html/maven") }
     }
 }

@@ -2,7 +2,7 @@ package dev.limebeck.application.server
 
 import com.github.ajalt.clikt.core.CliktError
 import dev.limebeck.application.debug
-import dev.limebeck.application.filesWatcher.watchFilesRecursive
+import dev.limebeck.application.filesWatcher.PreviewWatcher
 import dev.limebeck.application.info
 import dev.limebeck.application.printToConsole
 import dev.limebeck.revealkt.RevealkConfig
@@ -28,7 +28,6 @@ import java.net.URI
 import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import kotlin.io.path.Path
-import kotlin.io.path.isDirectory
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
@@ -76,18 +75,20 @@ val logger = LoggerFactory.getLogger("ServerLogger")
 
 private data class RenderedPage(val revision: Long, val html: String, val error: String? = null)
 
-private class LoadedPage(val html: String, val dependencies: Set<Path>)
+private class LoadedPage(val html: Result<String>, val dependencies: Set<Path>)
 
-private fun loadPage(script: File, assets: File, loader: RevealKtScriptLoader): Result<LoadedPage> = try {
-    when (val result = loader.loadScript(script, assets)) {
-        is RevealKtScriptLoader.LoadResult.Success -> Result.success(
-            LoadedPage(renderLoadResult(result), result.dependencies.map { it.toPath() }.toSet())
-        )
+private fun loadPage(script: File, assets: File, loader: RevealKtScriptLoader): LoadedPage {
+    val result = loader.loadScript(script, assets)
+    val html = when (result) {
+        is RevealKtScriptLoader.LoadResult.Success -> try {
+            Result.success(renderLoadResult(result))
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            Result.failure(IllegalStateException("${script.absolutePath}: error: ${error.message}", error))
+        }
         is RevealKtScriptLoader.LoadResult.Error -> Result.failure(IllegalArgumentException(result.formatDiagnostics(script)))
     }
-} catch (error: Exception) {
-    if (error is CancellationException) throw error
-    Result.failure(IllegalStateException("${script.absolutePath}: error: ${error.message}", error))
+    return LoadedPage(html, result.dependencies.map { it.toPath() }.toSet())
 }
 
 @OptIn(FlowPreview::class)
@@ -107,37 +108,30 @@ fun runServer(
     val scriptLoader = RevealKtScriptLoader()
 
     val firstLoadResult = measureTimedValue {
-        loadPage(config.script, assetsPath.toFile(), scriptLoader).getOrElse { throw CliktError(it.message.orEmpty()) }
+        loadPage(config.script, assetsPath.toFile(), scriptLoader)
     }
 
+    val firstHtml = firstLoadResult.value.html.getOrElse { throw CliktError(it.message.orEmpty()) }
     logger.info { "First render took ${firstLoadResult.duration}" }
 
     val serverJob = SupervisorJob()
     val coroutineScope = CoroutineScope(serverJob + Dispatchers.IO)
     val reloadRequests = ReloadRequests(scriptPath, assetsPath)
-    val renderedTemplateStateFlow = MutableStateFlow(RenderedPage(revision = 0, html = firstLoadResult.value.html))
+    val renderedTemplateStateFlow = MutableStateFlow(RenderedPage(revision = 0, html = firstHtml))
 
-    val watchedRoots = mutableSetOf<Path>()
-    fun watch(root: Path) {
-        synchronized(watchedRoots) {
-            if (watchedRoots.any { root.startsWith(it) }) return
-            watchedRoots.add(root)
-        }
-        coroutineScope.launch {
-            watchFilesRecursive(root) { reloadRequests.offer(it) }
-        }
-    }
+    var workingFiles = firstLoadResult.value.dependencies
+    val watcher = if (liveReload) PreviewWatcher(assetsPath) else null
+    serverJob.invokeOnCompletion { watcher?.close() }
 
-    // Source files shown with codeFromFile may live outside the script and asset directories.
     fun trackDependencies(dependencies: Set<Path>) {
         reloadRequests.dependencies = dependencies
-        if (liveReload) dependencies.mapNotNull { it.parent }.filter { it.isDirectory() }.forEach(::watch)
+        watcher?.update(dependencies + setOf(scriptPath))
     }
 
-    if (liveReload) {
-        listOf(basePath, scriptPath.parent).sortedBy { it.nameCount }.forEach(::watch)
+    if (watcher != null) {
+        trackDependencies(workingFiles)
+        coroutineScope.launch { watcher.listen(reloadRequests::offer) }
     }
-    trackDependencies(firstLoadResult.value.dependencies)
 
     coroutineScope.launch {
         reloadRequests.signals
@@ -147,14 +141,16 @@ fun runServer(
                     loadPage(config.script, assetsPath.toFile(), scriptLoader)
                 }
                 logger.info { "<00596867> Render time: ${result.duration}" }
-                result.value.fold(
+                result.value.html.fold(
                     onSuccess = { loaded ->
-                        trackDependencies(loaded.dependencies)
+                        workingFiles = result.value.dependencies
+                        trackDependencies(workingFiles)
                         renderedTemplateStateFlow.update { page ->
-                            RenderedPage(revision = page.revision + 1, html = loaded.html)
+                            RenderedPage(revision = page.revision + 1, html = loaded)
                         }
                     },
                     onFailure = { error ->
+                        trackDependencies(workingFiles + result.value.dependencies)
                         val message = error.message.orEmpty()
                         logger.error(message)
                         renderedTemplateStateFlow.update { it.copy(error = message) }
@@ -237,8 +233,10 @@ fun runServer(
     """.trimIndent().printToConsole(minRowLength = 60)
 
     if (openBrowser) {
-        runCatching {
+        try {
             if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI.create(url))
+        } catch (error: Exception) {
+            logger.warn("Could not open the browser. Open $url manually.", error)
         }
     }
 

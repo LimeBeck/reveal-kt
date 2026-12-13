@@ -92,7 +92,7 @@ class FirstUseIntegrationTest {
                                 assertContains(page.locator("section.present:not(.stack)").innerText(), "You are inside the stack")
                                 assertEquals(2, page.locator(".slides > section.stack > section").count())
                                 assertEquals(
-                                    page.locator(".slides > section:nth-child(4) > span").first().getAttribute("data-id"),
+                                    assertNotNull(page.locator(".slides > section:nth-child(4) > span").first().getAttribute("data-id")),
                                     page.locator(".slides > section:nth-child(5) > span").first().getAttribute("data-id")
                                 )
                             }
@@ -183,5 +183,7 @@ class FirstUseIntegrationTest {
         val execution = cli("bundle", script.toString(), success = false)
         assertContains(execution, "Diagnostic.reveal.kts:2: error:")
         assertContains(execution, "runtime diagnostic marker")
+        val renamed = script.copyTo(script.resolveSibling("Renamed.reveal.kts"))
+        assertContains(cli("bundle", renamed.toString(), success = false), "Renamed.reveal.kts:2: error:")
     }
 }

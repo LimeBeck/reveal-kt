@@ -5,11 +5,16 @@ import dev.limebeck.revealkt.core.elements.UnorderedList
 import dev.limebeck.revealkt.dsl.*
 import dev.limebeck.revealkt.dsl.slides.regularSlide
 import dev.limebeck.revealkt.dsl.slides.verticalSlide
+import dev.limebeck.revealkt.elements.slides.RegularSlide
+import dev.limebeck.revealkt.elements.slides.VerticalSlide
 import kotlinx.css.Margin
 import kotlinx.css.body
 import kotlinx.css.margin
 import kotlinx.css.px
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
 
 
 class CommonTest {
@@ -101,6 +106,11 @@ class CommonTest {
                 }
             }
         }.build()
-        presentation
+        assertEquals("(Де)мистифицируем Gradle", presentation.title)
+        assertFalse(presentation.configuration.controls)
+        assertEquals(3, presentation.slides.size)
+        val stack = assertIs<VerticalSlide>(presentation.slides.first())
+        assertEquals(3, assertIs<RegularSlide>(stack.slides.single()).elements.size)
+        assertEquals(2, assertIs<RegularSlide>(presentation.slides.last()).elements.size)
     }
 }

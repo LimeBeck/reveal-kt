@@ -23,8 +23,19 @@ class CompilationCacheTest {
         val before = compiledScriptUniqueName(script, configuration)
         assertEquals(before, compiledScriptUniqueName(script, configuration))
 
-        jar.writeBytes(byteArrayOf(1, 2, 3))
-        jar.toFile().setLastModified(jar.toFile().lastModified() + 10_000)
+        val modified = Files.getLastModifiedTime(jar)
+        jar.writeBytes(byteArrayOf(2))
+        Files.setLastModifiedTime(jar, modified)
         assertNotEquals(before, compiledScriptUniqueName(script, configuration))
+    }
+
+    @Test
+    fun `identical sources with different file names keep their own stack frames`() {
+        val config = ScriptCompilationConfiguration {}
+        val text = "error(\"example\")"
+        assertNotEquals(
+            compiledScriptUniqueName(text.toScriptSource("First.reveal.kts"), config),
+            compiledScriptUniqueName(text.toScriptSource("Second.reveal.kts"), config),
+        )
     }
 }
