@@ -8,8 +8,8 @@
     <div class="reveal">
       <div class="slides">
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="d3455980-0d72-46f4-8bfb-72e27d252e0f">A presentation is Kotlin</h1>
-          <pre class="kotlin" data-id="601474f9-a42b-453e-892e-0c5df03474df"><code data-trim="">
+          <h1 class="r-fit-text" data-id="2e28fae4-6c23-4c21-be6a-15e48d107e75">A presentation is Kotlin</h1>
+          <pre class="kotlin" data-id="ff9c66ac-1c44-4a86-abe6-0e48198b24ff"><code data-trim="">
               <script type="text/template">slides {
     regularSlide {
         +title { "Hello, Kotlin" }
@@ -17,21 +17,21 @@
     }
 }</script>
             </code></pre>
-<span data-id="3777cf78-2fdb-4ea1-9425-1e9e63d7b852">RevealKt builds the HTML. Reveal.js handles navigation, layout and interaction. Press Right to explore.</span></section>
+<span data-id="886c4c8a-2b71-4e8b-9efb-8b9b8fa0ef82">RevealKt builds the HTML. Reveal.js handles navigation, layout and interaction. Press Right to explore.</span></section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="ecc3023e-1214-48f9-9c2f-0122a5c1c650">Walk through the code</h1>
-          <pre class="kotlin" data-id="8b744082-1f27-4318-8f44-f2c1f64b1db5"><code data-trim="" data-line-numbers="1|2|3">
+          <h1 class="r-fit-text" data-id="8b138950-ba6b-4cd0-a25a-fa919f33b675">Walk through the code</h1>
+          <pre class="kotlin" data-id="96bd93f8-b840-4fc8-8f47-1f373dfe6ec2"><code data-trim="" data-line-numbers="1|2|3">
               <script type="text/template">val name: String? = null
 val length = name?.length ?: 0
 println(length)</script>
             </code></pre>
-<span data-id="557a641f-8726-467a-abb9-8e4688f2b3ab">Press Right twice: the highlighted line advances before the next slide. DSL: code(lang = &quot;kotlin&quot;, lines = &quot;1|2|3&quot;).</span></section>
+<span data-id="b7cf3ec6-477a-40ff-b5f9-1a6583567253">Press Right twice: the highlighted line advances before the next slide. DSL: code(lang = &quot;kotlin&quot;, lines = &quot;1|2|3&quot;).</span></section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="c272d910-38d8-4eff-aad5-6a571e1eb611">Compose a two-column layout</h1>
-          <div data-id="9a6236f2-a3b3-4440-828c-a912862aa817" class="container">
-            <div class="col" data-id="e9dc060f-d501-4d8b-b990-f76879ee18cf">
-              <h2 class="" data-id="14c34cfe-b076-4f9f-ac96-ede43caeefc4">The DSL</h2>
-              <pre class="kotlin" data-id="9e77714b-40e6-409b-ac37-d0baa6d6aa88"><code data-trim="">
+          <h1 class="r-fit-text" data-id="076eab60-323f-4b74-a517-f549cf1dd3ae">Compose a two-column layout</h1>
+          <div data-id="fa4044de-21a1-4f3a-aa08-447f1146e08b" class="container">
+            <div class="col" data-id="243179a6-5544-4a38-9839-15b7ac8110f3">
+              <h2 class="" data-id="e4add5f9-1aff-4282-806d-ce630b7b93eb">The DSL</h2>
+              <pre class="kotlin" data-id="bb4910ce-16ef-48fc-8bdf-5f77c2fc1c6c"><code data-trim="">
                   <script type="text/template">+row {
     column {
         +regularText { "Left" }
@@ -42,15 +42,15 @@ println(length)</script>
 }</script>
                 </code></pre>
             </div>
-            <div class="col" data-id="339d80ef-d62d-4716-9087-1c7f6a220281">
-              <h2 class="" data-id="3f2f34a0-72bb-4a25-b690-aa1a165338c2">The result</h2>
-<span data-id="b78f677e-c82e-4662-9263-9e4237deb161">These are actual row and column elements. Put text, code or images side by side.</span></div>
+            <div class="col" data-id="e0da322f-a9c6-4686-864e-f86d67d39c9f">
+              <h2 class="" data-id="3ef4e8e6-808d-4158-a3f6-7276b9adff04">The result</h2>
+<span data-id="f5295936-470c-4022-976b-b9d2242c8a27">These are actual row and column elements. Put text, code or images side by side.</span></div>
           </div>
         </section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="d05668e3-e0be-4603-8bab-a62015e592fb">1. Functions</h1>
-<span data-id="6695ed5c-5a72-4dcc-b24f-4f2bdef4024b">Extract repeated content into reusable Kotlin functions.</span>
-          <pre class="kotlin" data-id="21b4460f-547e-473b-a0f2-b1241dab06ae"><code data-trim="">
+          <h1 class="r-fit-text" data-id="47273b31-9ebc-4891-94a4-d0a1fae6491f">1. Functions</h1>
+<span data-id="34f4b69c-c462-4307-b7c5-a9302ec2c89f">Extract repeated content into reusable Kotlin functions.</span>
+          <pre class="kotlin" data-id="a29468ee-beda-48f3-a300-49539e998917"><code data-trim="">
               <script type="text/template">topics.forEach { topic ->
     regularSlide {
         +title { topic.heading }
@@ -58,11 +58,11 @@ println(length)</script>
     }
 }</script>
             </code></pre>
-<span data-id="e5686f17-5de7-4089-8609-742f1aafabf3">This slide and its neighbor come from the same loop in the source. Open View Kotlin source on the documentation page.</span></section>
+<span data-id="2f730c78-56c7-4d99-99c9-8dd91f3d20ec">This slide and its neighbor come from the same loop in the source. Open View Kotlin source on the documentation page.</span></section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="53e03879-cf5b-486a-afc6-72f401c168c3">2. Data</h1>
-<span data-id="7b61ed9d-768a-4f5c-a816-06516d24e666">Generate slides from lists, models or calculated values.</span>
-          <pre class="kotlin" data-id="2fa8cd91-1f17-4edd-94ad-e14b118eab0b"><code data-trim="">
+          <h1 class="r-fit-text" data-id="4ee1ed76-99c8-473f-9da2-94ccea95c1d7">2. Data</h1>
+<span data-id="cd09ebe8-3179-4f0c-9abc-80f650b18951">Generate slides from lists, models or calculated values.</span>
+          <pre class="kotlin" data-id="d70580a3-c8e0-4666-8e50-e445fb6f9672"><code data-trim="">
               <script type="text/template">topics.forEach { topic ->
     regularSlide {
         +title { topic.heading }
@@ -70,14 +70,14 @@ println(length)</script>
     }
 }</script>
             </code></pre>
-<span data-id="f854b174-f62f-46ac-9371-82058f894abf">This slide and its neighbor come from the same loop in the source. Open View Kotlin source on the documentation page.</span></section>
+<span data-id="e059c75c-6bf5-4c28-8ce7-6757cb6a6ff0">This slide and its neighbor come from the same loop in the source. Open View Kotlin source on the documentation page.</span></section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="214a61b8-259a-4d1a-93c8-788212bdaee6">Notes for the presenter</h1>
-          <pre class="kotlin" data-id="6fa30c52-8605-40f4-b37f-6f074ba53373"><code data-trim="">
+          <h1 class="r-fit-text" data-id="1c8315de-4259-4b6d-af4d-3e55ba66c29a">Notes for the presenter</h1>
+          <pre class="kotlin" data-id="026aeeb5-b0c4-4e06-a708-159bd691e08a"><code data-trim="">
               <script type="text/template">+note { "Pause here and ask the audience a question." }</script>
             </code></pre>
-<span data-id="2e5e1243-dd37-4c61-abcf-22dea0fe062f">Open this presentation in its own tab, then press S for speaker view. Allow the popup to see the note and presentation timer.</span>
-          <aside class="notes" data-id="9b3b55d8-6caa-47c0-a87e-27e7df0d671d">You found the speaker note! Ask: which parts of your next presentation could be generated from Kotlin data?</aside>
+<span data-id="bd1f106f-7d6e-42e5-82f2-6c48a0c0990b">Open this presentation in its own tab, then press S for speaker view. Allow the popup to see the note and presentation timer.</span>
+          <aside class="notes" data-id="7121d5fa-2c38-4c56-a311-97e25bfe0919">You found the speaker note! Ask: which parts of your next presentation could be generated from Kotlin data?</aside>
         </section>
       </div>
     </div>

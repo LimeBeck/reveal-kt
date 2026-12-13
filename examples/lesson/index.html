@@ -8,31 +8,31 @@
     <div class="reveal">
       <div class="slides">
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="b79b81c1-744a-4c3c-a0f1-e439bc411e7d">Let the audience set the pace</h1>
-<span data-id="868c3f8f-e5fe-4b8f-929a-c7f33fe64871">Try fragments, vertical navigation and Auto-Animate. These are Reveal.js features driven by the Kotlin DSL.</span>
+          <h1 class="r-fit-text" data-id="d78564dd-3537-4549-96e1-a1da4aa85c7e">Let the audience set the pace</h1>
+<span data-id="00969720-4b5e-4dcd-aa3f-046c86a41722">Try fragments, vertical navigation and Auto-Animate. These are Reveal.js features driven by the Kotlin DSL.</span>
           <ul>
-            <li><span data-id="09bec874-6c41-4738-91d4-5837c202fb34">Right / Space: advance</span></li>
-            <li><span data-id="597f8238-3c8e-495f-bf60-fb264c3953fa">Down: explore a vertical stack</span></li>
-            <li><span data-id="a063d27d-5e7a-410c-9db4-51ac15c4ad8b">Esc: open the slide overview</span></li>
+            <li><span data-id="04b6865f-0858-468e-a208-567384a0a09b">Right / Space: advance</span></li>
+            <li><span data-id="8aa48e27-8861-413b-9980-83262e0428e2">Down: explore a vertical stack</span></li>
+            <li><span data-id="1d3bffda-7b34-4561-85d7-ea01b52ff4ba">Esc: open the slide overview</span></li>
           </ul>
         </section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="1417039a-acef-49a7-b781-267a576a5d0d">Reveal one idea at a time</h1>
+          <h1 class="r-fit-text" data-id="4ea5cc83-c448-4304-bd7d-98506f48dfa1">Reveal one idea at a time</h1>
           <ol>
-            <li><span data-id="7c4a96fb-25ad-47ba-8c1c-e94be8f068d4">The first item is visible immediately.</span></li>
-            <li class="fragment fade-up"><span data-id="a4559003-0707-4315-86ad-ba42b6be5bed">Press Right: Reveal.js reveals this fragment.</span></li>
-            <li class="fragment fade-up"><span data-id="fe88ecc4-c92b-43ef-bf8b-37f0c28ccc81">Press Right again: one more idea, on the same slide.</span></li>
+            <li><span data-id="fe2006e4-3881-42e7-a7fa-90453e29bdc8">The first item is visible immediately.</span></li>
+            <li class="fragment fade-up"><span data-id="8d80e79b-cf63-4f92-b64d-0fc64e7146d3">Press Right: Reveal.js reveals this fragment.</span></li>
+            <li class="fragment fade-up"><span data-id="9d1a0f78-ce53-4cce-9827-3eff2917aaec">Press Right again: one more idea, on the same slide.</span></li>
           </ol>
-          <pre class="kotlin" data-id="166cbbc7-bd7f-420d-b394-07096f7506bf"><code data-trim="">
+          <pre class="kotlin" data-id="3b5d64b0-16da-4c8e-8296-66092d1a4209"><code data-trim="">
               <script type="text/template">+orderedListOf(points, fragmented = true)</script>
             </code></pre>
-          <aside class="notes" data-id="637ae7be-f3fd-4eab-9188-ca47a4a2b5df">Use Left to reverse a fragment. pdfSeparateFragments = false combines all steps on one PDF page.</aside>
+          <aside class="notes" data-id="25e2a505-d53e-44b8-973d-815f22698577">Use Left to reverse a fragment. pdfSeparateFragments = false combines all steps on one PDF page.</aside>
         </section>
         <section>
           <section data-auto-animate="">
-            <h1 class="r-fit-text" data-id="7748a061-6690-436e-8ac9-7640c2eb93e1">Go deeper, not further</h1>
-<span data-id="8afb621e-2c86-4f57-a065-d33251e2cc9f">This slide begins a vertical stack. Press Down for a detail slide, or Right to skip to the next topic.</span>
-            <pre class="kotlin" data-id="f67302cc-c85f-41d9-9548-4a916a765a00"><code data-trim="">
+            <h1 class="r-fit-text" data-id="1516fdb4-f361-4899-bea8-415abcdf7ae2">Go deeper, not further</h1>
+<span data-id="bbaa3fa6-cbae-4cbc-99da-0a0882701e21">This slide begins a vertical stack. Press Down for a detail slide, or Right to skip to the next topic.</span>
+            <pre class="kotlin" data-id="63eb491d-e0dc-41b1-8340-1836119f9d6a"><code data-trim="">
                 <script type="text/template">verticalSlide {
     regularSlide { /* overview */ }
     regularSlide { /* details */ }
@@ -40,29 +40,29 @@
               </code></pre>
           </section>
           <section data-auto-animate="">
-            <h1 class="r-fit-text" data-id="b2d4a859-8278-4e00-a911-7efbb347692f">You are inside the stack</h1>
-<span data-id="736b7354-3296-41ee-93b5-c4cd3b221cc7">Press Up to return. Press Esc to see the two-dimensional slide map, then Esc again to resume.</span>
-            <pre class="kotlin" data-id="364c7e46-f9aa-4de1-8353-8be16181ca10"><code data-trim="">
+            <h1 class="r-fit-text" data-id="33df4318-5eb2-43fe-9db8-10b3a0fd82bd">You are inside the stack</h1>
+<span data-id="d7bd3221-ead1-4b19-9a0e-3ba0dec8f216">Press Up to return. Press Esc to see the two-dimensional slide map, then Esc again to resume.</span>
+            <pre class="kotlin" data-id="10d05a2c-f6e4-4200-94b6-af9f29688d3c"><code data-trim="">
                 <script type="text/template">configuration { overview = true }</script>
               </code></pre>
-            <aside class="notes" data-id="04db4437-2d0a-4bd1-af98-208981a9d76e">Vertical slides let a presenter keep optional details underneath a main topic.</aside>
+            <aside class="notes" data-id="6d10e24e-7cbd-4f60-aeb0-e4b01dc22cc6">Vertical slides let a presenter keep optional details underneath a main topic.</aside>
           </section>
         </section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="f92a27a5-5288-463c-a103-0fbb67cb59df">One element, two layouts</h1>
-<span data-id="84558548-f996-4e1e-9a87-8b788ceded59">Follow this element →</span>
-          <pre class="kotlin" data-id="4e97fc3c-d58d-48b5-86dc-9479306a847e"><code data-trim="">
+          <h1 class="r-fit-text" data-id="d0b0372e-25e4-4528-87f8-38c7dcddcbef">One element, two layouts</h1>
+<span data-id="900378e2-3656-473a-a664-9b721240a4ee">Follow this element →</span>
+          <pre class="kotlin" data-id="628db536-90c5-4f96-9c32-593924281156"><code data-trim="">
               <script type="text/template">val movingLabel = UuidGenerator.generateId()
 // Reuse the ID on adjacent slides:
 +regularText(id = movingLabel) { "Follow this element →" }</script>
             </code></pre>
-<span data-id="367222cc-d064-4f78-b947-78b06c1a902a">Press Right. The next slide reuses the element ID; Reveal.js animates its position and size.</span></section>
+<span data-id="7928e0c9-8d90-4bf1-9281-36380ba68c5a">Press Right. The next slide reuses the element ID; Reveal.js animates its position and size.</span></section>
         <section data-auto-animate="">
-          <h1 class="r-fit-text" data-id="bf8bf58b-3b2e-439a-955c-3e7ab86ffe2d">Auto-Animate connects the dots</h1>
-          <pre class="kotlin" data-id="6e4b584e-8692-4cdb-a4e9-67b8d78f9a05"><code data-trim="">
+          <h1 class="r-fit-text" data-id="45dd4614-3ee1-48fb-9dcb-33ab6acf7ad2">Auto-Animate connects the dots</h1>
+          <pre class="kotlin" data-id="553ed2d0-3580-405c-8f31-e2f1e11cde5b"><code data-trim="">
               <script type="text/template">// Same element ID, new position and CSS.</script>
             </code></pre>
-<span data-id="84558548-f996-4e1e-9a87-8b788ceded59">Follow this element →</span><span data-id="2c165da0-ac20-4f0b-b335-f58f9bb1ba13">Press Left to reverse the transition. Regular slides enable autoanimate by default; set autoanimate = false to opt out.</span></section>
+<span data-id="900378e2-3656-473a-a664-9b721240a4ee">Follow this element →</span><span data-id="48bb15f2-286e-45c3-8d88-f61114648e1c">Press Left to reverse the transition. Regular slides enable autoanimate by default; set autoanimate = false to opt out.</span></section>
       </div>
     </div>
     <script>
