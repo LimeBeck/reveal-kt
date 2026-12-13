@@ -152,12 +152,13 @@ publishing {
 }
 
 // The browser bundle is embedded in the JVM resources, not published separately.
+// Gradle can configure aggregate publish tasks before it assigns their publications.
 tasks.withType<PublishToMavenRepository>().configureEach {
-    enabled = (publication.name == "jvm")
+    onlyIf { publication.name == "jvm" }
 }
 
 tasks.withType<PublishToMavenLocal>().configureEach {
-    enabled = (publication.name == "jvm")
+    onlyIf { publication.name == "jvm" }
 }
 
 tasks.withType<Sign>().configureEach {

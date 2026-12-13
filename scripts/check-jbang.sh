@@ -5,13 +5,14 @@ smoke_dir=$(mktemp -d)
 trap 'rm -rf "$smoke_dir"' EXIT
 version="0.0.0-jbang-test-$(date +%s)"
 cd "$repo_root"
-./gradlew \
-  :reveal-kt:lib-dsl:publishJvmPublicationToMavenLocal \
-  :reveal-kt:script-definition:publishMavenPublicationToMavenLocal \
-  :reveal-kt:script-loader:publishMavenPublicationToMavenLocal \
-  :reveal-kt:app:publishJvmPublicationToMavenLocal \
+# Exercise the aggregate task too. Only the JVM variant of the CLI should be published.
+./gradlew publishToMavenLocal \
   -x dokkaGeneratePublicationHtml \
   -PunsignedPublication -PrevealKtVersion="$version" -Dmaven.repo.local="$smoke_dir/repository" --console=plain
+artifacts="$smoke_dir/repository/dev/limebeck"
+test -s "$artifacts/revealkt-cli/$version/revealkt-cli-$version.jar"
+test ! -d "$artifacts/app"
+test ! -d "$artifacts/app-js"
 cd "$smoke_dir"
 cli() {
   jbang run --repos "smoke=file://$smoke_dir/repository" "dev.limebeck:revealkt-cli:$version" "$@"
