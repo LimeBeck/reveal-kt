@@ -12,7 +12,8 @@ data class MarkdownSlide(
 ) : Slide {
     override fun render(tag: HtmlBlockTag) = with(tag) {
         section {
-            attributes["data-markdown"] = "true"
+            // A non-empty value tells Reveal.js to fetch an external Markdown file.
+            attributes["data-markdown"] = ""
             textArea {
                 attributes["data-template"] = "true"
                 text(markdown)

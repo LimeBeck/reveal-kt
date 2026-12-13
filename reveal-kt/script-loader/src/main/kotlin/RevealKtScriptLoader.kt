@@ -22,15 +22,16 @@ class RevealKtScriptLoader {
     ): LoadResult {
         val normalizedScript = scriptFile.absoluteFile.normalize()
         val assetLoader = AssetLoader(assetsDir.absoluteFile.normalize().path, normalizedScript.parentFile.path)
+        fun dependencies() = assetLoader.loadedFiles.map { it.toFile() }.toSet()
         val result = try {
             scriptingHost.evalFile(normalizedScript, assetLoader)
         } catch (error: Exception) {
             if (error is CancellationException) throw error
-            return failure(normalizedScript, error)
+            return failure(normalizedScript, error).copy(dependencies = dependencies())
         }
         val evaluationError = result.valueOrNull()?.returnValue as? ResultValue.Error
         if (evaluationError != null) {
-            return failure(normalizedScript, evaluationError.error, result.reports)
+            return failure(normalizedScript, evaluationError.error, result.reports).copy(dependencies = dependencies())
         }
 
         val implicitReceivers = result.valueOrNull()
@@ -40,9 +41,9 @@ class RevealKtScriptLoader {
         val builder = implicitReceivers?.filterIsInstance<RevealKtBuilder>()?.firstOrNull()
 
         return if (builder == null) {
-            LoadResult.Error(result.reports)
+            LoadResult.Error(result.reports, dependencies())
         } else {
-            LoadResult.Success(builder, assetLoader.loadedFiles.map { it.toFile() }.toSet())
+            LoadResult.Success(builder, dependencies())
         }
     }
 
@@ -62,15 +63,24 @@ class RevealKtScriptLoader {
     }
 
     sealed interface LoadResult {
-        data class Success(
-            val value: RevealKtBuilder,
-            /** Files the script read through `loadAsset` or `codeFromFile`. */
-            val dependencies: Set<File> = emptySet(),
-        ) : LoadResult
+        /** Includes failed reads so that creating a missing file can recover the preview. */
+        val dependencies: Set<File>
 
-        data class Error(
-            val diagnostic: List<ScriptDiagnostic>
-        ) : LoadResult
+        data class Success @JvmOverloads constructor(
+            val value: RevealKtBuilder,
+            override val dependencies: Set<File> = emptySet(),
+        ) : LoadResult {
+            @Deprecated("Binary compatibility with 1.2", level = DeprecationLevel.HIDDEN)
+            fun copy(value: RevealKtBuilder = this.value) = Success(value, dependencies)
+        }
+
+        data class Error @JvmOverloads constructor(
+            val diagnostic: List<ScriptDiagnostic>,
+            override val dependencies: Set<File> = emptySet(),
+        ) : LoadResult {
+            @Deprecated("Binary compatibility with 1.3", level = DeprecationLevel.HIDDEN)
+            fun copy(diagnostic: List<ScriptDiagnostic> = this.diagnostic) = Error(diagnostic, dependencies)
+        }
     }
 
     private fun BasicJvmScriptingHost.evalFile(scriptFile: File, assetLoader: AssetLoader): ResultWithDiagnostics<EvaluationResult> {

@@ -1,3 +1,20 @@
+# Unreleased
+
+## Fixes
+
+- HTML exports reject assets outside the asset tree, including external symlink targets and relative URLs in embedded CSS. Single-file HTML preserves code samples and SVG fragments, and supports embedded background videos.
+- Inline Markdown slides render their content without requesting an external file named `true`.
+- PDF export rejects the input script and its aliases as destinations and stages the PDF before replacing an older file.
+- `init` escapes Kotlin string literals and rejects path components in presentation names. Use `--dirname` to select a directory.
+- Preview tracks missing files after a failed edit and releases obsolete directory watches. Only the assets tree is watched recursively.
+- The compilation cache includes the source name and classpath content hashes. Existing entries are invalidated.
+- Restored 1.2 JVM constructor and copy signatures for `AssetLoader`, `RegularSlide` and script load results. Added JVM compatibility tests.
+- `doctor` shows the Maven invocation for a CLI launched with JBang.
+
+## Build
+
+- Track the Kotlin/JS Yarn lockfile and check it in CI. Replace deprecated Gradle property and source set delegates.
+
 # 1.3.0
 
 ## Features

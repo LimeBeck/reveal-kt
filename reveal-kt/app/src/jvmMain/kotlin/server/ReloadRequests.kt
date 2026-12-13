@@ -17,7 +17,7 @@ internal class ReloadRequests(private val scriptPath: Path, private val assetsPa
 
     val signals: Flow<Unit> = requests.receiveAsFlow()
 
-    /** Files the last successful render read, such as `codeFromFile` sources. */
+    /** Successful reads as well as files needed to recover from the latest failed update. */
     @Volatile
     var dependencies: Set<Path> = emptySet()
 
@@ -27,7 +27,8 @@ internal class ReloadRequests(private val scriptPath: Path, private val assetsPa
 
     private fun isRelevant(event: UpdatedFile): Boolean {
         val changed = Path(event.path)
-        return event.type == OVERFLOW || changed == scriptPath || changed.startsWith(assetsPath) ||
-            changed in dependencies
+        return event.type == OVERFLOW || scriptPath.startsWith(changed) ||
+            changed.startsWith(assetsPath) || assetsPath.startsWith(changed) ||
+            dependencies.any { it.startsWith(changed) }
     }
 }

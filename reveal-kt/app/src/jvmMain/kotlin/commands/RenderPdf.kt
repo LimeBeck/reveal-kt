@@ -2,6 +2,7 @@ package dev.limebeck.application.commands
 
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.output.MordantHelpFormatter
 import com.github.ajalt.clikt.parameters.arguments.argument
@@ -18,7 +19,12 @@ import dev.limebeck.application.server.ServerConfig
 import dev.limebeck.application.server.runServer
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlin.io.path.pathString
 
 class RenderPdf : CliktCommand(name = "pdf") {
@@ -46,6 +52,12 @@ class RenderPdf : CliktCommand(name = "pdf") {
     val renderer = PdfRenderer()
 
     override fun run() {
+        val target = output.toPath().toAbsolutePath()
+        val source = script.toPath().toAbsolutePath()
+        if (source.normalize() == target.normalize() ||
+            (Files.exists(target) && Files.isSameFile(source, target))) {
+            throw CliktError("PDF output must be different from the presentation script: $target")
+        }
         runServer(
             Config(
                 server = ServerConfig(host, port),
@@ -57,9 +69,27 @@ class RenderPdf : CliktCommand(name = "pdf") {
         ).use { server ->
             runBlocking {
                 val outputData = renderer.render("${server.url}/?print-pdf")
-                output.writeBytes(outputData)
+                try {
+                    writePdf(target) { Files.write(it, outputData) }
+                } catch (error: IOException) {
+                    throw CliktError("Cannot write PDF to $target: ${error.message}")
+                }
             }
         }
+    }
+}
+
+internal fun writePdf(target: Path, write: (Path) -> Unit) {
+    val temp = Files.createTempFile(target.toAbsolutePath().parent, ".revealkt-", ".pdf")
+    try {
+        write(temp)
+        try {
+            Files.move(temp, target, ATOMIC_MOVE, REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temp, target, REPLACE_EXISTING)
+        }
+    } finally {
+        Files.deleteIfExists(temp)
     }
 }
 

@@ -41,6 +41,52 @@ class SingleFileBundleTest {
     }
 
     @Test
+    fun `single file preserves code and renders inline Markdown and background video`() {
+        val root = Files.createTempDirectory("single media ")
+        val assets = root.resolve("assets").createDirectory()
+        assets.resolve("icon.svg").writeText("""<svg xmlns="http://www.w3.org/2000/svg" width="6" height="6"/>""")
+        // One second of solid blue VP8, generated with ffmpeg.
+        assets.resolve("video.webm").writeBytes(checkNotNull(javaClass.getResource("/video.webm")).readBytes())
+        val script = root.resolve("media.reveal.kts")
+        script.writeText(
+            """
+            slides {
+                regularSlide {
+                    background {
+                        video = "video.webm#t=0"
+                        videoMuted = true
+                        videoLoop = true
+                    }
+                    +code { "<img src=\"assets/icon.svg\">" }
+                    +img("icon.svg")
+                }
+                markdownSlide { "# Inline heading" }
+            }
+            """.trimIndent()
+        )
+        val out = root.resolve("out")
+        val result = BundleToStatic().test(listOf("--single-file", "--output-dir", out.toString(), script.toString()))
+        assertEquals(0, result.statusCode, result.output)
+        Playwright.create(Playwright.CreateOptions().setEnv(mapOf("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" to "1"))).use { pw ->
+            pw.chromium().launch().use { browser ->
+                val page = browser.newPage()
+                val requests = mutableListOf<String>()
+                page.onRequest { requests += it.url() }
+                page.route("https://**") { it.abort() }
+                page.navigate(out.resolve("media.html").toUri().toString())
+                page.waitForFunction("() => window.revealKtReady === true")
+                assertEquals("Inline heading", page.locator(".slides h1").textContent())
+                assertFalse(requests.any { it.endsWith("/true") })
+                assertEquals("""<img src="assets/icon.svg">""", page.locator("pre code").textContent().trim())
+                assertEquals(6, page.evaluate("() => document.images[0].naturalWidth"))
+                assertEquals(1, page.locator("video source").count())
+                assertTrue(page.locator("video source").getAttribute("src").endsWith("#t=0"))
+                page.waitForFunction("() => document.querySelector('video').readyState >= 2")
+            }
+        }
+    }
+
+    @Test
     fun `bundle --single-file opens offline from a lone html file`() {
         val project = Files.createTempDirectory("single project ")
         val assets = project.resolve("assets").createDirectories()

@@ -12,7 +12,7 @@ plugins {
     alias(libs.plugins.publish)
 }
 
-val revealKtVersion: String by project
+val revealKtVersion = providers.gradleProperty("revealKtVersion").get()
 group = "dev.limebeck"
 version = revealKtVersion
 
@@ -57,21 +57,22 @@ kotlin {
         }
     }
     sourceSets {
-        val commonMain by getting {
+        named("commonMain") {
             dependencies {
                 implementation(project(":reveal-kt:lib-dsl"))
                 implementation(libs.kotlin.serialization)
             }
         }
 
-        val commonTest by getting {
+        named("commonTest") {
             dependencies {
                 implementation(kotlin("test"))
             }
         }
 
-        val jvmMain by getting {
+        named("jvmMain") {
             dependencies {
+                implementation(libs.jsoup)
                 implementation(kotlin("stdlib"))
                 implementation(project(":reveal-kt:script-definition"))
                 implementation(project(":reveal-kt:script-loader"))
@@ -87,14 +88,14 @@ kotlin {
             }
         }
 
-        val jvmTest by getting {
+        named("jvmTest") {
             dependencies {
                 implementation("org.apache.pdfbox:pdfbox:3.0.5")
                 implementation(libs.ktor.server.test.host)
             }
         }
 
-        val jsMain by getting {
+        named("jsMain") {
             dependencies {
                 implementation(kotlin("stdlib-js"))
 //                implementation(libs.kotlin.serialization)
@@ -104,7 +105,6 @@ kotlin {
             }
         }
 
-        val jsTest by getting
     }
 }
 

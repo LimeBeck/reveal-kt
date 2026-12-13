@@ -51,6 +51,29 @@ class CodeFromFileTest {
     }
 
     @Test
+    fun `creating a missing dependency after a failed edit recovers without another script save`() {
+        val (root, script) = project()
+        runServer(
+            Config(ServerConfig(host = "127.0.0.1", port = 0), script.parent.toString(), script.toFile()),
+            blocking = false,
+        ).use { server ->
+            fun page() = URI("${server.url}/").toURL().readText()
+            val stream = URI("${server.url}/sse").toURL().openConnection().apply { readTimeout = 60_000 }
+            stream.getInputStream().bufferedReader().use { events ->
+                script.writeText("""slides { regularSlide { +codeFromFile("../new/sources/example.kt") } }""")
+                assertTrue(events.lineSequence().any { it == "event: RenderError" })
+            }
+            assertContains(page(), "\"v1\"")
+            root.resolve("new/sources").createDirectories().resolve("example.kt").writeText("val recovered = true")
+            val deadline = System.nanoTime() + 60_000_000_000
+            while (!page().contains("val recovered = true")) {
+                check(System.nanoTime() < deadline) { "Creating the missing source did not refresh the preview" }
+                Thread.sleep(200)
+            }
+        }
+    }
+
+    @Test
     fun `preview reloads when a shown source file changes outside the script directory`() {
         val (root, script) = project()
         runServer(

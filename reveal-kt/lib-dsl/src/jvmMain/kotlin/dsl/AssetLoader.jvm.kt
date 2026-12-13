@@ -10,7 +10,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 
-actual class AssetLoader(
+actual class AssetLoader @JvmOverloads constructor(
     val assetPath: String,
     /** Directory that [codeFromFile] resolves relative paths against, normally the script directory. */
     val sourceRoot: String = Path(assetPath).toAbsolutePath().parent?.toString() ?: ".",

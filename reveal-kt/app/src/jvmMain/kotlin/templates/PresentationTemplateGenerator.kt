@@ -2,6 +2,7 @@ package dev.limebeck.application.templates
 
 import dev.limebeck.revealkt.RevealkConfig
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.security.InvalidParameterException
 import kotlin.io.path.*
 
@@ -29,7 +30,12 @@ fun generatePresentationTemplate(
     targetDir: Path,
     example: PresentationExample = PresentationExample.STARTER,
 ) {
-    val values = mapOf("basename" to name, "version" to RevealkConfig.version, "kotlinVersion" to RevealkConfig.kotlinVersion)
+    require(name.isNotBlank() && name != "." && name != ".." &&
+        name.none { it == '/' || it == '\\' || it.isISOControl() }) {
+        "Use a presentation name without path separators or control characters. Choose the directory with --dirname."
+    }
+    val literal = name.replace("\"", "\\\"").replace("$", "\\$")
+    val values = mapOf("basename" to literal, "version" to RevealkConfig.version, "kotlinVersion" to RevealkConfig.kotlinVersion)
     val sourceRoot = if (example == PresentationExample.STARTER) "/template/presentation" else "/examples/${example.option}"
     val scriptResource = if (example == PresentationExample.STARTER) "{{basename}}.reveal.kts" else "presentation.reveal.kts"
     val resources = buildList {
@@ -45,10 +51,12 @@ fun generatePresentationTemplate(
         val target = targetDir.resolve(destination)
         target.parent.createDirectories()
         loadResource(source).use { resource ->
-            if (source.endsWith(".kts")) {
-                target.writeText(substitute(resource.bufferedReader().readText(), values))
-            } else {
-                target.outputStream().use { output -> resource.copyTo(output) }
+            target.outputStream(CREATE_NEW).use { output ->
+                if (source.endsWith(".kts")) {
+                    output.write(substitute(resource.bufferedReader().readText(), values).encodeToByteArray())
+                } else {
+                    resource.copyTo(output)
+                }
             }
         }
     }

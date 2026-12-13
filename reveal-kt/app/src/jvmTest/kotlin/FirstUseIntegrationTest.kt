@@ -183,5 +183,7 @@ class FirstUseIntegrationTest {
         val execution = cli("bundle", script.toString(), success = false)
         assertContains(execution, "Diagnostic.reveal.kts:2: error:")
         assertContains(execution, "runtime diagnostic marker")
+        val renamed = script.copyTo(script.resolveSibling("Renamed.reveal.kts"))
+        assertContains(cli("bundle", renamed.toString(), success = false), "Renamed.reveal.kts:2: error:")
     }
 }

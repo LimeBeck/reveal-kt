@@ -13,6 +13,21 @@ data class RegularSlide(
     val elements: List<RevealKtElement>,
     val options: SlideOptions = SlideOptions(),
 ) : Slide {
+    // Keep the constructor and copy (including default arguments) used by 1.2 JVM clients.
+    @Deprecated("Binary compatibility with 1.2", level = DeprecationLevel.HIDDEN)
+    constructor(
+        id: ID = UuidGenerator.generateId(),
+        autoanimate: Boolean,
+        elements: List<RevealKtElement>,
+    ) : this(id, autoanimate, elements, SlideOptions())
+
+    @Deprecated("Binary compatibility with 1.2", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        id: ID = this.id,
+        autoanimate: Boolean = this.autoanimate,
+        elements: List<RevealKtElement> = this.elements,
+    ) = RegularSlide(id, autoanimate, elements, options)
+
     override fun render(tag: HtmlBlockTag) = with(tag) {
         section {
             conditionalAttribute("data-auto-animate", ::autoanimate)

@@ -18,6 +18,11 @@ cli() {
 }
 cli --help
 cli init Demo
+if PLAYWRIGHT_BROWSERS_PATH="$smoke_dir/no-browsers" cli doctor Demo/presentation/Demo.reveal.kts > doctor.log 2>&1; then
+  echo 'doctor did not detect missing Chromium' >&2
+  exit 1
+fi
+grep -F "dev.limebeck:revealkt-cli:$version chrome install" doctor.log
 cli bundle Demo/presentation/Demo.reveal.kts --output-dir output
 test -s output/index.html
 test -s output/revealkt.js

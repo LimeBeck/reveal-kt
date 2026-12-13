@@ -6,7 +6,12 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.decodeFromDynamic
 import kotlinx.serialization.json.encodeToDynamic
 import kotlin.js.Promise
+import org.khronos.webgl.Uint8Array
+import org.khronos.webgl.set
 import org.w3c.dom.Element
+import org.w3c.dom.url.URL
+import org.w3c.files.Blob
+import org.w3c.files.BlobPropertyBag
 
 @JsModule("reveal.js")
 external class Reveal(configuration: dynamic) {
@@ -71,6 +76,7 @@ fun main() {
 
     dynamicConfiguration.autoSlide = if (configuration.autoSlide < 0.0) false else configuration.autoSlide
 
+    prepareVideoBackgrounds()
     val deck = Reveal(dynamicConfiguration)
     window.asDynamic().revealKtDeck = deck
     deck.on("pdf-ready") { window.asDynamic().revealKtPdfReady = true }
@@ -84,6 +90,30 @@ fun main() {
         }
         document.head?.appendChild(style)
     }
+}
+
+// Reveal splits video sources at commas, including the comma in a data URL.
+private fun prepareVideoBackgrounds() {
+    val attribute = "data-background-video"
+    val slides = document.querySelectorAll(".slides section[$attribute^='data:']")
+    val urls = mutableListOf<String>()
+    for (index in 0 until slides.length) {
+        val slide = slides.item(index) as Element
+        val source = slide.getAttribute(attribute) ?: continue
+        val header = source.substringBefore(',')
+        if (!header.endsWith(";base64")) continue
+        val binary = window.atob(source.substringAfter(',').substringBefore('#'))
+        val bytes = Uint8Array(binary.length)
+        for (i in binary.indices) bytes[i] = binary[i].code.toByte()
+        val mime = header.removePrefix("data:").substringBefore(';')
+        val url = URL.createObjectURL(Blob(arrayOf(bytes), BlobPropertyBag(type = mime)))
+        urls += url
+        val fragment = source.substringAfter('#', "").replace(",", "%2C")
+        slide.setAttribute(attribute, if (fragment.isEmpty()) url else "$url#$fragment")
+    }
+    if (urls.isNotEmpty()) window.addEventListener("pagehide", { event ->
+        if (event.asDynamic().persisted != true) urls.forEach { URL.revokeObjectURL(it) }
+    })
 }
 
 private fun requiresMathRendering(): Boolean {

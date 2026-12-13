@@ -7,6 +7,7 @@ dokka = "2.2.0"
 arrow = "2.2.3"
 
 [libraries]
+jsoup = { module = "org.jsoup:jsoup", version = "1.21.2" }
 slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.19" }
 logback = { module = "ch.qos.logback:logback-classic", version = "1.6.3" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version = "5.1.0" }

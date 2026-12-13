@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.publish.base)
 }
 
-val revealKtVersion: String by project
+val revealKtVersion = providers.gradleProperty("revealKtVersion").get()
 group = "dev.limebeck"
 version = revealKtVersion
 

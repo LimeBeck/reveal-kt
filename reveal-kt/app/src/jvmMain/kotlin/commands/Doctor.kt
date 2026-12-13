@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.path
 import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Playwright
+import dev.limebeck.revealkt.RevealkConfig
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.*
@@ -47,7 +48,11 @@ class Doctor : CliktCommand(name = "doctor") {
     override fun run() {
         val invocation = Doctor::class.java.protectionDomain.codeSource.location.toURI().let { uri ->
             val path = Path.of(uri)
-            if (path.extension == "jar") "java -jar \"$path\"" else "revealkt"
+            when {
+                path.extension != "jar" -> "revealkt"
+                Playwright::class.java.protectionDomain.codeSource.location.toURI() == uri -> "java -jar \"$path\""
+                else -> "jbang run --java ${Runtime.version().feature()} dev.limebeck:revealkt-cli:${RevealkConfig.version}"
+            }
         }
         val javaVersion = Runtime.version().feature()
         val javaCheck = if (javaVersion >= 21) HealthCheck("Java $javaVersion") else HealthCheck(

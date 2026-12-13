@@ -30,6 +30,8 @@ jobs:
         run: java -cp "reveal-kt/app/build/libs/*" com.microsoft.playwright.CLI install --with-deps chromium
       - name: Check JVM, JavaScript and packaged CLI scenarios
         run: ./gradlew build --console=plain
+      - name: Verify the JavaScript dependency lock
+        run: git diff --exit-code -- kotlin-js-store/yarn.lock
       # Pinned to a commit: a moving branch could change what runs with repository access.
       - uses: jbangdev/setup-jbang@cc28889678db839e29433f42f9ff25f148b6d8de # main, 2026-09-26
       - name: Verify Maven publication with JBang
