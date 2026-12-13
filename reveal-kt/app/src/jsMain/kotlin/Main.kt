@@ -80,7 +80,7 @@ fun main() {
     val deck = Reveal(dynamicConfiguration)
     window.asDynamic().revealKtDeck = deck
     deck.on("pdf-ready") { window.asDynamic().revealKtPdfReady = true }
-    deck.initialize().then {
+    val _ = deck.initialize().then {
         window.asDynamic().revealKtReady = true
     }
 

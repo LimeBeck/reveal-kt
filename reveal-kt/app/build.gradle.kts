@@ -90,7 +90,7 @@ kotlin {
 
         named("jvmTest") {
             dependencies {
-                implementation("org.apache.pdfbox:pdfbox:3.0.5")
+                implementation(libs.pdfbox)
                 implementation(libs.ktor.server.test.host)
             }
         }
@@ -101,7 +101,7 @@ kotlin {
 //                implementation(libs.kotlin.serialization)
 
                 implementation(libs.kotlin.extensions)
-                implementation(npm("reveal.js", "6.0.1"))
+                npm("reveal.js", libs.versions.revealjs.get())
             }
         }
 

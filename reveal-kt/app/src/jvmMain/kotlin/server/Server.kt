@@ -233,8 +233,10 @@ fun runServer(
     """.trimIndent().printToConsole(minRowLength = 60)
 
     if (openBrowser) {
-        runCatching {
+        try {
             if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI.create(url))
+        } catch (error: Exception) {
+            logger.warn("Could not open the browser. Open $url manually.", error)
         }
     }
 

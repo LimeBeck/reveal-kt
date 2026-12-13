@@ -92,7 +92,7 @@ class FirstUseIntegrationTest {
                                 assertContains(page.locator("section.present:not(.stack)").innerText(), "You are inside the stack")
                                 assertEquals(2, page.locator(".slides > section.stack > section").count())
                                 assertEquals(
-                                    page.locator(".slides > section:nth-child(4) > span").first().getAttribute("data-id"),
+                                    assertNotNull(page.locator(".slides > section:nth-child(4) > span").first().getAttribute("data-id")),
                                     page.locator(".slides > section:nth-child(5) > span").first().getAttribute("data-id")
                                 )
                             }

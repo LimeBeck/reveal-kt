@@ -1,23 +1,25 @@
 [versions]
-kotlin = "2.4.20"
-serialization = "1.11.0"
-ktor = "3.5.2"
+kotlin = "2.5.0"
+serialization = "1.13.0"
+ktor = "3.6.2"
 kxhtml = "0.12.0"
-dokka = "2.2.0"
-arrow = "2.2.3"
+dokka = "2.3.1"
+arrow = "2.3.0.1"
+revealjs = "6.0.2"
 
 [libraries]
-jsoup = { module = "org.jsoup:jsoup", version = "1.21.2" }
-slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.19" }
-logback = { module = "ch.qos.logback:logback-classic", version = "1.6.3" }
-clikt = { module = "com.github.ajalt.clikt:clikt", version = "5.1.0" }
+jsoup = { module = "org.jsoup:jsoup", version = "1.24.1" }
+slf4j = { module = "org.slf4j:slf4j-api", version = "2.0.20" }
+logback = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
+clikt = { module = "com.github.ajalt.clikt:clikt", version = "5.2.1" }
 kxhtml-jvm = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version.ref = "kxhtml" }
 kxhtml = { module = "org.jetbrains.kotlinx:kotlinx-html", version.ref = "kxhtml" }
-kotlin-css = { module = "org.jetbrains.kotlin-wrappers:kotlin-css", version = "2026.9.1" }
+kotlin-css = { module = "org.jetbrains.kotlin-wrappers:kotlin-css", version = "2026.12.1" }
 kotlin-extensions = { module = "org.jetbrains.kotlin-wrappers:kotlin-extensions", version = "1.0.1-pre.823" }
 uuid = { module = "com.benasher44:uuid", version = "0.8.4" }
 qrcode = { module = "io.github.g0dkar:qrcode-kotlin", version = "4.5.0" }
-playwright = { module = "com.microsoft.playwright:playwright", version = "1.62.0" }
+playwright = { module = "com.microsoft.playwright:playwright", version = "1.65.2" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version = "3.0.8" }
 
 kotlin-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version = "1.11.0" }
 kotlin-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
@@ -39,13 +41,13 @@ ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref 
 ktor-server-html-builder-jvm = { module = "io.ktor:ktor-server-html-builder-jvm", version.ref = "ktor" }
 
 [plugins]
-versions = { id = "io.github.ben-manes.versions", version = "0.61.0" }
+versions = { id = "io.github.ben-manes.versions", version = "0.67.0" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 build-config = { id = "dev.limebeck.build-time-config", version = "2.3.1" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
-ksp = { id = "com.google.devtools.ksp", version = "2.3.11" }
+ksp = { id = "com.google.devtools.ksp", version = "2.3.15" }
 publish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
 publish-base = { id = "com.vanniktech.maven.publish.base", version = "0.37.0" }

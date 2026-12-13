@@ -13,6 +13,8 @@
 
 ## Build
 
+- Update Kotlin to 2.5.0 and Gradle to 9.8.1 in the project and the example. Refresh Ktor, Arrow, serialization, logging and build plugins.
+- Update Reveal.js to 6.0.2 and Playwright to 1.65.2. Run `revealkt chrome install` after upgrading the CLI to install the matching Chromium for PDF export.
 - Track the Kotlin/JS Yarn lockfile and check it in CI. Replace deprecated Gradle property and source set delegates.
 
 # 1.3.0

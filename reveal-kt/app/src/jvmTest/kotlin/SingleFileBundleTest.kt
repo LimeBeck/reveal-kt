@@ -77,10 +77,10 @@ class SingleFileBundleTest {
                 page.waitForFunction("() => window.revealKtReady === true")
                 assertEquals("Inline heading", page.locator(".slides h1").textContent())
                 assertFalse(requests.any { it.endsWith("/true") })
-                assertEquals("""<img src="assets/icon.svg">""", page.locator("pre code").textContent().trim())
+                assertEquals("""<img src="assets/icon.svg">""", assertNotNull(page.locator("pre code").textContent()).trim())
                 assertEquals(6, page.evaluate("() => document.images[0].naturalWidth"))
                 assertEquals(1, page.locator("video source").count())
-                assertTrue(page.locator("video source").getAttribute("src").endsWith("#t=0"))
+                assertTrue(assertNotNull(page.locator("video source").getAttribute("src")).endsWith("#t=0"))
                 page.waitForFunction("() => document.querySelector('video').readyState >= 2")
             }
         }
